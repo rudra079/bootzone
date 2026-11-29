@@ -1,119 +1,26 @@
-# Boot Zone — Automated Inventory-to-eCommerce
+# Boot Zone
 
-An automated inventory-to-eCommerce system for the **Boot Zone** footwear store. It pulls
-products, stock and prices from the **Swipe** billing app, auto-finds product images, and
-publishes them to a storefront where customers can order. Modeled on the Campus Shoes
-layout/features but with original Boot Zone branding (logo, design, copy — no trademarked
-assets).
+An original footwear storefront inspired by the shopping flow of Campus Shoes, with a starter inventory and order-management backend. The linked `morluto/rea` project is a reverse-engineering toolkit, not an existing storefront; this app was built independently. Demo product images are AI-generated and demo stock and prices are not real.
 
-## Stack
+## Run locally
 
-- **Next.js 14** (App Router) + **TypeScript**
-- **Prisma 5.22** + **PostgreSQL** (Vercel Postgres / Neon in production; local Postgres 16 via docker-compose)
-- **Tailwind CSS** for styling
-- **jose** JWT auth (httpOnly cookie) + **scrypt** password hashing
-- **Razorpay** + **Cash on Delivery** payments
-- **Google Custom Search API** for product images
-- **Swipe REST API** for inventory sync
+Requires **Node.js 22.13+**. Copy `.env.example` to `.env.local`, set a strong `ADMIN_PASSWORD` and a random `ADMIN_JWT_SECRET` of at least 32 characters, then:
 
-## Features (mapped to requirements)
-
-| Requirement | Where |
-|---|---|
-| Auto product upload from Swipe | `src/lib/sync.ts` → `/api/swipe/sync`, `/api/cron/sync` |
-| Auto stock update | sync engine + `/api/swipe/webhook` (inventory webhooks) |
-| Auto price update | sync engine (price from Swipe `unit_price`) |
-| Duplicate detection | dedupe by `swipeProductId` then normalized name |
-| Google image search | `src/lib/images.ts` → `/api/image-search` |
-| Manual approval | image approval queue (`/admin/approvals`) before publish |
-| Order management | `/api/checkout`, `/api/orders`, `/admin/orders` |
-| Low-stock alerts | `src/lib/sync.ts` `handleStockAlert` → StockAlert + notify |
-| Razorpay + COD | `/api/checkout`, `/api/orders/[id]/verify`, `/api/razorpay/webhook` |
-
-## Architecture
-
-```
-Swipe billing app
-   │  Products v2 + Inventory v2 + webhooks
-   ▼
-Sync engine (src/lib/sync.ts)  ──  fetch → dedupe → map → image-find → low-stock alert
-   │
-   ▼
-Prisma / Postgres  ──  Product, Order, SyncLog, StockAlert, Setting
-   │
-   ▼
-Storefront (Next.js App Router)
-   ├── /                home (hero, categories, bestsellers, new, sale)
-   ├── /products        filterable/searchable catalog
-   ├── /collections/[category]
-   ├── /search?q=
-   ├── /product/[slug]  detail (sizes, qty, add-to-cart, buy-now)
-   ├── /cart, /checkout (Razorpay + COD), /track-order, /account
-   └── /admin           login, dashboard, products, approvals, sync, orders, alerts, settings
+```sh
+npm install
+npm run dev
 ```
 
-## Setup
+Visit `/` for the storefront and `/admin` for management. A SQLite database is created and seeded on first run at `data/bootzone.sqlite`. This database is **only suitable for development or a single server with a persistent disk**. It is not suitable for Vercel serverless functions, multiple instances, or production deployment without migrating to a managed transactional database. Back it up before replacing or deploying.
 
-1. **Install**
-   ```bash
-   npm install
-   ```
+## What works
 
-2. **Configure** — copy `.env.example` → `.env` and fill in:
-   - `DATABASE_URL` — Vercel Postgres / Neon connection string
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_JWT_SECRET`
-   - `SWIPE_API_KEY`, `SWIPE_WEBHOOK_SECRET`, `SWIPE_MODE=live|demo`
-   - `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_ENGINE_ID`
-   - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
-   - `CRON_SECRET` (Vercel cron), `RESEND_API_KEY` (email alerts, optional)
+- Browse/search/filter sample products, choose a size, save a bag in the browser, and place a cash-on-delivery order. The server validates input, computes prices and atomically decrements total product stock; sizes are selections only, not separately tracked inventory.
+- Password-protected admin shows orders, allows status changes, lists low-stock products (5 or fewer) and approves an HTTPS image URL for unpublished products. Changing an order to cancelled does not restore stock automatically; reconcile it manually.
+- Manual Swipe sync uses the documented [v2 product list API](https://developers.getswipe.in/api-reference/product-v2/get-list-of-items), pages at Swipe's documented rate, matches by Swipe ID, updates price and stock, and leaves new products unpublished pending image approval. Set `SWIPE_API_KEY` in the server environment. New Swipe item IDs must not collide with existing SKUs.
+- `/api/swipe/webhook` validates Swipe's HMAC-SHA256 `X-Signature` over the raw body, deduplicates inventory events and applies stock movements. Set `SWIPE_WEBHOOK_SECRET`. Sync products before enabling webhooks. Reconcile via sync periodically; webhooks and sync can race, and inventory from website orders is not pushed back to Swipe.
+- `/api/cron/sync` accepts `Authorization: Bearer <CRON_SECRET>` for an external scheduler. No scheduler is bundled.
 
-3. **Database** (local)
-   ```bash
-   docker compose up -d          # Postgres 16 on :5432
-   npx prisma migrate dev        # or: npx prisma db push
-   npx prisma db seed
-   ```
+## Important limitations before launch
 
-4. **Run**
-   ```bash
-   npm run dev      # http://localhost:3000
-   ```
-
-## Scripts
-
-| Script | Purpose |
-|---|---|
-| `npm run dev` | dev server |
-| `npm run build` / `npm run start` | production build / start |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run db:generate` | generate Prisma client |
-| `npm run db:migrate` / `db:push` | apply migrations / sync schema |
-| `npm run db:seed` | seed admin + demo products |
-| `npm run db:studio` | Prisma Studio |
-
-## Sync & approval flow
-
-- On sync, new Swipe products get auto-searched via Google CSE. If
-  `IMAGE_APPROVAL_REQUIRED=true` (default), `imageStatus` stays **pending** and the product
-  is **not published** until an admin approves the image in **Image Approvals**. Without a
-  Google CSE key, a placeholder image is used.
-- Stock/price changes update live. Stock hitting the low-stock threshold (default **5**,
-  configurable in **Settings**) creates a `StockAlert` and fires a notification.
-- `/api/cron/sync` runs every **15 minutes** on Vercel (see `vercel.json`) using the
-  `CRON_SECRET` Bearer token. Swipe inventory webhooks hit `/api/swipe/webhook` for near-real-time
-  stock updates.
-
-## Deployment (Vercel + Neon)
-
-1. Push the repo, connect the project to Vercel.
-2. Create a Neon Postgres project, set `DATABASE_URL` as a Vercel env var.
-3. Add all env vars from `.env.example` in Vercel (Vercel cron uses `CRON_SECRET`).
-4. Run `npx prisma migrate deploy` in a Vercel build step or via CLI, then `npm run db:seed`.
-
-## IP / legal note
-
-This project reproduces the **layout, UX and features** of an existing storefront for
-engineering purposes, using **original branding** (Boot Logo, Boot Zone name, custom copy and
-layout). No logos, photos, or text from the reference store are used. Product imagery comes
-from Google Custom Search with a manual-approval gate; only licensed/owned images should be
-published.
+This is a starter, **not a production-ready store**. Do not use it to accept real orders until a persistent multi-instance database, inventory reconciliation with Swipe (including two-way sales, variant/size stock, concurrency and webhook ordering), payment gateway, admin login rate limiting, privacy policies, returns/shipping rules, monitoring, backups and deployment security are implemented and tested. Admin cancel does not restore stock. The demo contains generated product photos and placeholder prices; remove or replace demo listings before selling. There is no automatic Google image search or claim of image rights: source images you are licensed to use and approve them manually. A live Swipe account, API key, webhook secret and end-to-end sandbox test are required; no third-party connection is preconfigured. We do not copy Campus branding or assets.

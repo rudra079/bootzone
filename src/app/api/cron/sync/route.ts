@@ -1,0 +1,2 @@
+import {syncSwipe} from '@/lib/sync'; import {equal} from '@/lib/auth';
+export async function GET(req:Request){const secret=process.env.CRON_SECRET; if(!secret||!equal(req.headers.get('authorization')||'',`Bearer ${secret}`))return Response.json({error:'Unauthorized'},{status:401});try{return Response.json({count:await syncSwipe()});}catch{return Response.json({error:'Sync failed'},{status:500});}}
