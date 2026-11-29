@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bootzone-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bootzone
+      POSTGRES_PASSWORD: bootzone
+      POSTGRES_DB: bootzone
+    ports:
+      - "5432:5432"
+    volumes:
+      - bootzone-pg:/var/lib/postgresql/data
+
+volumes:
+  bootzone-pg:
