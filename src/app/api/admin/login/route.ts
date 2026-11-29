@@ -1,0 +1,2 @@
+import {login,configured} from '@/lib/auth';
+export async function POST(req:Request) { try { const {password}=await req.json(); if(typeof password!=='string'||!await login(password)) return Response.json({error:configured()?'Invalid password':'Admin is not configured on the server.'},{status:401}); return Response.json({ok:true}); } catch {return Response.json({error:'Invalid request'},{status:400});} }
