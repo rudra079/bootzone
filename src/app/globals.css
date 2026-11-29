@@ -86,3 +86,15 @@ footer a:hover,footer button:hover{color:#ff6b2c!important}
 .admin .dark-btn:hover{background:#ff6b2c}
 @media(max-width:850px){nav{box-shadow:0 12px 24px #00000012}nav button:hover{color:#ff6b2c}}
 @media(max-width:500px){.hero-shade{background:linear-gradient(90deg,#f7f5f2f5 0%,#f7f5f2c7 48%,#f7f5f201 100%)}.newsletter{background:#f5f1ec}}
+
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.admin-metrics article{border:1px solid #eee7e0;background:#fff;padding:20px;display:flex;flex-direction:column;gap:9px;min-width:0;box-shadow:0 8px 24px #17171706}
+.admin-metrics article span{font-size:9px;letter-spacing:1.2px;font-weight:700;color:#8a8179}
+.admin-metrics article strong{font:600 30px/1 'Oswald',sans-serif;color:#171717}
+.admin-metrics article small{font-size:10px;color:#948b83}
+.admin-top h1{letter-spacing:.5px}
+.admin .panel h2{font-size:21px;letter-spacing:.5px}
+.admin .row>div{min-width:180px}
+.admin .row input{max-width:100%}
+.admin .row a{font-size:11px;color:#df5725}
+@media(max-width:700px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-metrics article{padding:15px}.admin-metrics article strong{font-size:26px}.admin{padding:28px 16px}.admin .row{align-items:flex-start}.admin .row input{width:100%}}
