@@ -6,3 +6,83 @@
 
 /* Lighter accent remains readable against the dark feature panel. */
 .feature h2 i{color:#86b8ff}.feature .eyebrow{color:#c2d7f0}.feature .eyebrow span{background:#86b8ff}
+
+
+/* BOOT ZONE — premium black / warm white / orange refresh */
+:root{--ink:#171717;--primary:#171717;--highlight:#ff6b2c;--cream:#f7f5f2;--muted:#77716c;--accent:#ff6b2c}
+body{background:#fff;color:#171717}
+.announcement{background:#171717;color:#fff}
+.announcement b,nav button span{color:#ff6b2c}
+header{background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #eee9e4}
+.logo>span:nth-child(2)>span,.logo-mark span{color:#ff6b2c}
+.logo-mark{border-color:#171717}
+nav button{transition:color .2s}
+nav button:hover,.track-action:hover{color:#ff6b2c}
+.icon{transition:color .2s,transform .2s}
+.icon:hover{color:#ff6b2c;transform:translateY(-1px)}
+.hero{background:#1b1b1b}
+.hero>img{object-position:center 48%;filter:saturate(.82)}
+.hero-shade{background:linear-gradient(90deg,rgba(247,245,242,.98) 0%,rgba(247,245,242,.88) 31%,rgba(247,245,242,.12) 65%,transparent 100%)}
+.hero-copy{color:#171717}
+.eyebrow{color:#79716b}
+.eyebrow span{background:#ff6b2c}
+.hero h1 i,.section-intro h2 em,.products-heading h2 em,.newsletter h2 em{color:#ff6b2c}
+.hero p{color:#615b56}
+.dark-btn{background:#171717;color:#fff;transition:background .2s,transform .2s}
+.dark-btn:hover{background:#ff6b2c;transform:translateY(-2px)}
+.white-btn{color:#171717;transition:background .2s,color .2s}
+.white-btn:hover{background:#ff6b2c;color:#fff}
+.hero-number div{background:linear-gradient(90deg,#ff6b2c 33%,#d6d0ca 33%)}
+.ticker{background:#ff6b2c;color:#171717}
+.category-img,.product-image{background:#f3f0ec}
+.category-img img,.product-image img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.category:hover .category-img img,.product-image:hover img{transform:scale(1.055)}
+.category-label{transition:color .2s}
+.category:hover .category-label{color:#e9571b}
+.filters button.active{border-color:#ff6b2c;color:#171717}
+.filters button:hover{color:#ff6b2c}
+.tag{background:#fff;color:#171717}
+.heart{box-shadow:0 3px 14px #0000000d}
+.heart.liked{color:#ed5426}
+.quick{background:#ff6b2c;color:#171717}
+.price span{color:#e9571b}
+.feature-copy{background:#171717}
+.feature h2 i{color:#ff6b2c}
+.feature .eyebrow span{background:#ff6b2c}
+.feature .eyebrow{color:#c9c2bc}
+.promise svg{color:#e9571b}
+.newsletter{background:#f5f1ec}
+.newsletter>a{transition:color .2s}
+.newsletter>a:hover{color:#e9571b}
+footer{background:#171717}
+footer a:hover,footer button:hover{color:#ff6b2c!important}
+.footer-bottom{border-color:#393430}
+.modal{box-shadow:0 24px 80px #0003}
+.sizes button{transition:all .15s}
+.sizes button:hover,.sizes .selected{background:#171717;color:#fff;border-color:#171717}
+.purchase-actions .outline-btn{border-color:#171717;color:#171717}
+.purchase-actions .outline-btn:hover{background:#f5f1ec}
+.drawer{box-shadow:-18px 0 60px #0002}
+.drawer h2 em{color:#ff6b2c}
+.quantity button:hover{border-color:#ff6b2c;color:#e9571b}
+.cod{background:#f5f1ec}
+.order-success svg{color:#e9571b}
+.track-result{background:#f5f1ec}
+.track-result div strong{color:#e9571b}
+.catalog-tools{color:#746d66}
+.catalog-tools input{accent-color:#ff6b2c}
+.catalog-tools select{border-color:#ded8d1;color:#171717}
+.admin{color:#171717}
+.admin h1,.admin h2{letter-spacing:.2px}
+.admin-login{background:#fff}
+.admin .panel{border:1px solid #e9e3dd;border-radius:4px;background:#fff;box-shadow:0 8px 28px #17171708}
+.admin .notice{background:#fff3ed;border-left:3px solid #ff6b2c;color:#6d5548}
+.admin .row{border-color:#eee8e2}
+.admin .row select,.admin input{border:1px solid #e3ddd6;border-radius:2px}
+.admin .row button{color:#d94d1c}
+.admin .row button:hover{color:#171717}
+.admin a:hover{color:#e9571b}
+.admin .dark-btn{background:#171717}
+.admin .dark-btn:hover{background:#ff6b2c}
+@media(max-width:850px){nav{box-shadow:0 12px 24px #00000012}nav button:hover{color:#ff6b2c}}
+@media(max-width:500px){.hero-shade{background:linear-gradient(90deg,#f7f5f2f5 0%,#f7f5f2c7 48%,#f7f5f201 100%)}.newsletter{background:#f5f1ec}}
