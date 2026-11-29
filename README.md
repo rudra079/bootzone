@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Visit `/` for the storefront and `/admin` for management. A SQLite database is created and seeded on first run at `data/bootzone.sqlite`. This database is **only suitable for development or a single server with a persistent disk**. It is not suitable for Vercel serverless functions, multiple instances, or production deployment without migrating to a managed transactional database. Back it up before replacing or deploying.
+Visit `/` for the storefront and `/admin` for management. A SQLite database is created and seeded on first run at `data/bootzone.sqlite`. This database is **only suitable for development or a single server with a persistent disk**. On Vercel, the storefront displays a read-only sample catalogue; order placement, order lookup, admin data and inventory sync are disabled until the application is migrated to persistent storage. It is not suitable for Vercel serverless functions, multiple instances, or production deployment without migrating to a managed transactional database. Back it up before replacing or deploying.
 
 ## What works
 

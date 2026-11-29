@@ -10,4 +10,4 @@ prisma/dev.db-journal
 public/uploads/*
 !public/uploads/.gitkeep
 
-data/
+/data/

@@ -1,7 +1,9 @@
-import {db} from '@/lib/db';
+
 import {z} from 'zod';
 const schema=z.object({id:z.string().uuid(),phone:z.string().regex(/^[0-9]{10}$/)});
 export async function POST(req:Request){
+ if(process.env.VERCEL)return Response.json({error:'Order lookup is unavailable in this demo.'},{status:503});
+ const {db}=await import('@/lib/db');
  try {
   const {id,phone}=schema.parse(await req.json());
   const order=db.prepare('SELECT id,status,total,items,createdAt FROM orders WHERE id=? AND phone=?').get(id,phone);
